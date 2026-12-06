@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paper Reviewer — 논문 PDF → 원본 그림이 들어간 리뷰</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <header class="app-head">
+    <h1>Paper Reviewer</h1>
+    <p>논문 PDF를 올리면 원문 그림을 그대로 잘라 넣은 리뷰 문서를 만들고, 알고리즘이 동작 중심이면 직접 돌려볼 수 있는 시뮬레이터를 붙입니다.</p>
+  </header>
+
+  <section class="card" id="card-pdf">
+    <h2><span class="step-no">1</span>논문 PDF</h2>
+    <div class="row arxiv-row">
+      <input type="text" id="arxiv-input" placeholder="arXiv 링크 또는 ID (예: 2309.06180)">
+      <button class="btn" id="arxiv-open">PDF 새 탭에서 열기</button>
+    </div>
+    <p class="muted small" style="margin:6px 0 12px">이 페이지는 외부 사이트를 직접 가져올 수 없습니다. 위 버튼으로 PDF를 열어 저장한 뒤 아래에 끌어다 놓으세요.</p>
+    <div class="drop" id="drop" tabindex="0">
+      <strong>PDF 파일을 여기에 끌어다 놓거나 클릭해서 선택</strong>
+      <span class="muted small">파일은 브라우저 안에서만 처리되고, 본문 텍스트만 리뷰 생성을 위해 Claude에 전달됩니다.</span>
+    </div>
+    <input type="file" id="file" accept="application/pdf,.pdf" hidden>
+    <div class="progress" id="prog" hidden><i></i></div>
+    <div class="status" id="status-extract" hidden></div>
+  </section>
+
+  <section class="card" id="card-figs" hidden>
+    <h2><span class="step-no">2</span>추출된 그림·표 <span class="muted small" id="figs-count"></span></h2>
+    <p class="muted small" style="margin:0">원문 PDF에서 캡션 위치를 기준으로 잘라낸 이미지입니다. 경고 배지가 있으면 경계가 어긋났을 수 있으니 확인하고, 틀린 것은 체크를 해제하세요(리뷰에서 제외됩니다).</p>
+    <div class="gallery" id="gallery"></div>
+  </section>
+
+  <section class="card" id="card-gen" hidden>
+    <h2><span class="step-no">3</span>리뷰 생성</h2>
+    <div class="row">
+      <label class="small">모델 품질
+        <select id="tier">
+          <option value="default">균형 (권장)</option>
+          <option value="complex">정밀 (느림, 사용량 큼)</option>
+          <option value="quick">빠름 (초안)</option>
+        </select>
+      </label>
+      <label class="small"><input type="checkbox" id="opt-sim" checked> 시뮬레이터 자동 판단</label>
+      <button class="btn primary" id="gen">리뷰 생성</button>
+      <button class="btn" id="stop" hidden>중지</button>
+    </div>
+    <div class="status" id="status-gen" hidden></div>
+  </section>
+
+  <section class="doc-wrap" id="doc-wrap" hidden>
+    <div class="row" style="justify-content:flex-end;margin-bottom:10px">
+      <button class="btn" id="regen-sim" hidden>시뮬레이터 다시 생성</button>
+      <button class="btn primary" id="export" disabled>HTML로 저장</button>
+    </div>
+    <article class="review" id="review"></article>
+  </section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="extractor.js"></script>
+<script src="player.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
