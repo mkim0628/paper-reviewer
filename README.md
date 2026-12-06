@@ -42,3 +42,13 @@ PDF만으로 동작하는 "전략 C"입니다.
 - 캡션이 figure 옆(side caption)에 있는 레이아웃, 90° 회전된 figure는 미지원.
 - 스캔/이미지 PDF는 텍스트 블록이 없어 동작하지 않습니다.
 - LLM vision으로 crop을 검증하는 단계는 아직 없습니다(M2에서 API 연결 후 추가). 현재는 기하학적 검사 + 골든 논문 육안 확인입니다.
+
+## Web version (no install)
+
+`web/` is a single-page app published as a Claude artifact: upload a paper PDF → figures/tables are cut out
+of the PDF in the browser (`extractor.js`, a pdf.js port of the Python extractor) → Claude (`sample`) writes the
+review with `{{fig:Figure N}}` slots that the page fills with the original crops → optional interactive
+simulator (`player.js`, model-written `simulate()` run in a Web Worker) → export as one self-contained HTML.
+
+- Tests: `cd web && npm i && node --test test/golden.test.js` (extractor), `node test/e2e.js` (browser flow with a mocked Claude runtime).
+- Limits: PDF upload is required (artifact pages cannot fetch arXiv); real review/simulator quality depends on the live model and is not covered by the mocked test.
