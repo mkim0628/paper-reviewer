@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>Figures · {{ meta.title }}</title>
+<style>
+ body{font:15px/1.5 system-ui,sans-serif;max-width:980px;margin:2rem auto;padding:0 1rem;color:#1c1c1e}
+ h1{font-size:1.4rem;margin-bottom:.2rem} .sub{color:#666;margin-bottom:2rem}
+ figure{margin:2rem 0;padding:1rem;border:1px solid #e3e3e6;border-radius:8px}
+ figure img{max-width:100%;display:block;margin:0 auto;background:#fff}
+ figcaption{margin-top:.8rem;font-size:.92rem}
+ .tag{display:inline-block;font-size:.72rem;padding:1px 7px;border-radius:9px;background:#eef;margin-right:6px}
+ .warn{background:#fff3cd;color:#7a5a00}
+ .meta{color:#888;font-size:.78rem;margin-top:.4rem}
+</style></head><body>
+<h1>{{ meta.title }}</h1>
+<div class="sub">{{ meta.arxiv_id }} · {{ figures|length }} items extracted</div>
+{% for f in figures %}
+<figure id="{{ f.kind }}-{{ f.number }}">
+  {% if f.image %}<img src="figures/{{ f.image }}" alt="{{ f.label }}">{% else %}<p><b>(no image)</b></p>{% endif %}
+  <figcaption><b>{{ f.label }}.</b> {{ f.caption }}</figcaption>
+  <div class="meta">p.{{ f.page }} · dir={{ f.direction }}
+   {% for w in f.warnings %}<span class="tag warn">{{ w }}</span>{% endfor %}</div>
+</figure>
+{% endfor %}
+</body></html>
